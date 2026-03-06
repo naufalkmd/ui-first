@@ -2,7 +2,7 @@
   "name": "ui-first",
   "displayName": "UI First",
   "description": "Penpot-first VS Code extension that turns prompts into editable designs and Next.js code.",
-  "version": "0.1.1",
+  "version": "0.1.2",
   "publisher": "naufalkmd",
   "license": "MIT",
   "repository": {

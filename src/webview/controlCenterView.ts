@@ -1,4 +1,5 @@
 import type * as vscode from 'vscode';
+import { DEFAULT_REPLICATE_MODEL } from '../constants';
 import type { ControlCenterActions } from '../ui/controlCenterActions';
 import type { OutputLogger } from '../utils/logger';
 import { parseControlCenterInboundMessage, type ControlCenterOutboundMessage } from './controlCenterMessages';
@@ -540,7 +541,9 @@ export class ControlCenterViewProvider implements vscode.WebviewViewProvider {
           <input id="imagePromptInput" type="text" placeholder="clean glass cards, blue accent, subtle gradients, compact nav" />
         </label>
         <label>Replicate model
-          <select id="replicateModelInput"></select>
+          <select id="replicateModelInput">
+            <option value="${DEFAULT_REPLICATE_MODEL}">${DEFAULT_REPLICATE_MODEL}</option>
+          </select>
         </label>
         <div class="button-grid">
           <button id="startFlowBtn" type="button">Start Penpot Flow</button>
@@ -587,7 +590,7 @@ export class ControlCenterViewProvider implements vscode.WebviewViewProvider {
           </label>
         </div>
         <label>Replicate Models
-          <textarea id="replicateModelsInput" placeholder="black-forest-labs/flux-schnell&#10;another-owner/another-model"></textarea>
+          <textarea id="replicateModelsInput" placeholder="${DEFAULT_REPLICATE_MODEL}&#10;another-owner/another-model"></textarea>
         </label>
         <label>Replicate API Key
           <input id="replicateApiTokenInput" type="password" placeholder="Stored securely in SecretStorage. Leave blank to keep current key." />
@@ -677,7 +680,7 @@ export class ControlCenterViewProvider implements vscode.WebviewViewProvider {
       }
 
       function syncReplicateModelOptions(models, selectedModel) {
-        const normalizedModels = Array.isArray(models) && models.length ? models : ['black-forest-labs/flux-schnell'];
+        const normalizedModels = Array.isArray(models) && models.length ? models : ['${DEFAULT_REPLICATE_MODEL}'];
         const currentValue = selectedModel || elements.replicateModelInput.value || normalizedModels[0];
         elements.replicateModelInput.innerHTML = '';
         normalizedModels.forEach((model) => {
