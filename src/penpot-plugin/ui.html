@@ -1,0 +1,256 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>UI First Bridge</title>
+    <style>
+      :root {
+        color-scheme: dark;
+        font-family: "Segoe UI", sans-serif;
+        --bg: #07111f;
+        --panel: #102038;
+        --line: #29476f;
+        --text: #ecf4ff;
+        --muted: #9fb5d1;
+        --accent: #4ad0ff;
+        --accent-strong: #1273ea;
+        --warn: #ffcf5c;
+        --error: #ff7a7a;
+      }
+
+      * {
+        box-sizing: border-box;
+      }
+
+      body {
+        margin: 0;
+        min-height: 100vh;
+        background:
+          radial-gradient(circle at top right, rgba(74, 208, 255, 0.16), transparent 36%),
+          linear-gradient(180deg, #0b1628 0%, var(--bg) 100%);
+        color: var(--text);
+      }
+
+      main {
+        padding: 14px;
+        display: grid;
+        gap: 12px;
+      }
+
+      .panel {
+        background: rgba(16, 32, 56, 0.92);
+        border: 1px solid var(--line);
+        border-radius: 12px;
+        padding: 12px;
+      }
+
+      h1,
+      h2,
+      p,
+      pre {
+        margin: 0;
+      }
+
+      h1 {
+        font-size: 16px;
+        font-weight: 700;
+      }
+
+      h2 {
+        font-size: 11px;
+        letter-spacing: 0.12em;
+        text-transform: uppercase;
+        color: var(--muted);
+      }
+
+      .stack {
+        display: grid;
+        gap: 8px;
+      }
+
+      .muted {
+        color: var(--muted);
+        font-size: 12px;
+        line-height: 1.5;
+      }
+
+      label {
+        display: grid;
+        gap: 6px;
+        font-size: 12px;
+      }
+
+      input {
+        width: 100%;
+        border: 1px solid var(--line);
+        border-radius: 10px;
+        background: rgba(7, 17, 31, 0.86);
+        color: var(--text);
+        padding: 10px 12px;
+      }
+
+      button {
+        width: 100%;
+        border: 0;
+        border-radius: 10px;
+        padding: 10px 12px;
+        color: white;
+        background: linear-gradient(135deg, var(--accent-strong), var(--accent));
+        font-weight: 600;
+        cursor: pointer;
+      }
+
+      button.secondary {
+        background: linear-gradient(135deg, #24466f, #1a3150);
+      }
+
+      button:disabled,
+      input:disabled {
+        opacity: 0.65;
+        cursor: not-allowed;
+      }
+
+      .status {
+        min-height: 20px;
+        padding: 8px 10px;
+        border-radius: 10px;
+        background: rgba(7, 17, 31, 0.72);
+        color: var(--muted);
+        font-size: 12px;
+      }
+
+      .status.error {
+        color: var(--error);
+      }
+
+      .status.warn {
+        color: var(--warn);
+      }
+
+      .selection {
+        padding: 10px;
+        border-radius: 10px;
+        background: rgba(22, 42, 73, 0.72);
+        font-size: 12px;
+        line-height: 1.5;
+      }
+
+      pre {
+        max-height: 180px;
+        overflow: auto;
+        white-space: pre-wrap;
+        font-size: 11px;
+        line-height: 1.45;
+        color: #d7e5ff;
+      }
+    </style>
+  </head>
+  <body>
+    <main>
+      <section class="panel stack">
+        <h1>UI First Penpot Bridge</h1>
+        <p class="muted">Attach this plugin to the active UI First session, pull queued DSL, then export the selected Penpot board back to VS Code.</p>
+      </section>
+
+      <section class="panel stack">
+        <h2>Session</h2>
+        <label>
+          Bridge URL
+          <input id="bridgeUrlInput" type="text" placeholder="http://127.0.0.1:43138" />
+        </label>
+        <label>
+          Session Token
+          <input id="sessionTokenInput" type="text" placeholder="Paste the session token from UI First" />
+        </label>
+        <button id="saveBtn" type="button" class="secondary">Save Session</button>
+      </section>
+
+      <section class="panel stack">
+        <h2>Actions</h2>
+        <button id="syncBtn" type="button">Sync Design From Bridge</button>
+        <button id="exportBtn" type="button" class="secondary">Export Selected Board</button>
+        <div id="selectionInfo" class="selection">Selection status unavailable.</div>
+      </section>
+
+      <section class="panel stack">
+        <h2>Status</h2>
+        <div id="statusBox" class="status">Waiting for plugin connection...</div>
+        <pre id="logOutput"></pre>
+      </section>
+    </main>
+
+    <script>
+      const bridgeUrlInput = document.getElementById('bridgeUrlInput');
+      const sessionTokenInput = document.getElementById('sessionTokenInput');
+      const statusBox = document.getElementById('statusBox');
+      const selectionInfo = document.getElementById('selectionInfo');
+      const logOutput = document.getElementById('logOutput');
+      const buttons = Array.from(document.querySelectorAll('button'));
+
+      function post(message) {
+        parent.postMessage(message, '*');
+      }
+
+      function currentConfig() {
+        return {
+          bridgeUrl: bridgeUrlInput.value,
+          sessionToken: sessionTokenInput.value,
+        };
+      }
+
+      function setBusy(busy) {
+        buttons.forEach((button) => {
+          button.disabled = busy;
+        });
+        bridgeUrlInput.disabled = busy;
+        sessionTokenInput.disabled = busy;
+      }
+
+      function updateStatus(level, message) {
+        statusBox.textContent = message || 'Ready.';
+        statusBox.className = 'status' + (level ? ' ' + level : '');
+      }
+
+      document.getElementById('saveBtn').addEventListener('click', () => {
+        post({
+          type: 'configure',
+          payload: currentConfig(),
+        });
+      });
+
+      document.getElementById('syncBtn').addEventListener('click', () => {
+        post({
+          type: 'sync-design',
+          payload: currentConfig(),
+        });
+      });
+
+      document.getElementById('exportBtn').addEventListener('click', () => {
+        post({
+          type: 'export-selection',
+          payload: currentConfig(),
+        });
+      });
+
+      window.addEventListener('message', (event) => {
+        const message = event.data;
+        if (!message || typeof message.type !== 'string') {
+          return;
+        }
+
+        if (message.type === 'state') {
+          const payload = message.payload || {};
+          bridgeUrlInput.value = payload.bridgeUrl || '';
+          sessionTokenInput.value = payload.sessionToken || '';
+          updateStatus(payload.statusLevel || '', payload.statusMessage || 'Ready.');
+          selectionInfo.textContent = payload.selectionSummary || 'No selection.';
+          logOutput.textContent = Array.isArray(payload.logs) ? payload.logs.join('\n') : '';
+          setBusy(Boolean(payload.busy));
+        }
+      });
+
+      post({ type: 'ui-ready' });
+    </script>
+  </body>
+</html>

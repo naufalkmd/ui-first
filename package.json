@@ -1,0 +1,154 @@
+{
+  "name": "ui-first",
+  "displayName": "UI First",
+  "description": "Penpot-first VS Code extension that turns prompts into editable designs and Next.js code.",
+  "version": "0.1.1",
+  "publisher": "naufalkmd",
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/naufalkmd/ui-first"
+  },
+  "bugs": {
+    "url": "https://github.com/naufalkmd/ui-first/issues"
+  },
+  "homepage": "https://github.com/naufalkmd/ui-first#readme",
+  "icon": "media/icon.png",
+  "engines": {
+    "vscode": "^1.95.0"
+  },
+  "categories": [
+    "Other"
+  ],
+  "keywords": [
+    "penpot",
+    "tailwind",
+    "nextjs",
+    "design-to-code",
+    "ui-generation",
+    "vscode-extension"
+  ],
+  "activationEvents": [
+    "onStartupFinished",
+    "onCommand:uiFirst.startPenpotFlow",
+    "onCommand:uiFirst.openPenpotEditor",
+    "onCommand:uiFirst.syncDesignToPenpot",
+    "onCommand:uiFirst.convertSelectedFrameToCode",
+    "onCommand:uiFirst.configureReplicateKey",
+    "onCommand:uiFirst.focusControlCenter",
+    "onView:uiFirst.controlCenter"
+  ],
+  "main": "./dist/src/extension.js",
+  "contributes": {
+    "commands": [
+      {
+        "command": "uiFirst.startPenpotFlow",
+        "title": "UI First: Start Penpot Flow"
+      },
+      {
+        "command": "uiFirst.openPenpotEditor",
+        "title": "UI First: Open Penpot Editor"
+      },
+      {
+        "command": "uiFirst.syncDesignToPenpot",
+        "title": "UI First: Sync Design To Penpot"
+      },
+      {
+        "command": "uiFirst.convertSelectedFrameToCode",
+        "title": "UI First: Convert Selected Frame To Code"
+      },
+      {
+        "command": "uiFirst.configureReplicateKey",
+        "title": "UI First: Configure Replicate API Key"
+      },
+      {
+        "command": "uiFirst.focusControlCenter",
+        "title": "UI First: Open Penpot Studio"
+      }
+    ],
+    "viewsContainers": {
+      "activitybar": [
+        {
+          "id": "uiFirst",
+          "title": "UI First",
+          "icon": "media/icon.png"
+        }
+      ]
+    },
+    "views": {
+      "uiFirst": [
+        {
+          "id": "uiFirst.controlCenter",
+          "name": "Penpot Studio",
+          "type": "webview"
+        }
+      ]
+    },
+    "configuration": {
+      "title": "UI First",
+      "properties": {
+        "uiFirst.penpotBaseUrl": {
+          "type": "string",
+          "default": "",
+          "scope": "resource",
+          "description": "Base URL of the local Penpot instance to embed in the Penpot Studio panel."
+        },
+        "uiFirst.penpotBridgePort": {
+          "type": "number",
+          "default": 43138,
+          "minimum": 1024,
+          "maximum": 65535,
+          "scope": "resource",
+          "description": "Local port used by the UI First bridge server for Penpot plugin communication."
+        },
+        "uiFirst.outputFramework": {
+          "type": "string",
+          "default": "nextjs",
+          "enum": [
+            "nextjs"
+          ],
+          "scope": "resource",
+          "description": "Framework target used when converting a selected Penpot frame to code."
+        },
+        "uiFirst.replicateModels": {
+          "type": "array",
+          "default": [
+            "black-forest-labs/flux-schnell"
+          ],
+          "items": {
+            "type": "string"
+          },
+          "scope": "resource",
+          "description": "Replicate model/version identifiers available in the Penpot Studio start-flow dropdown."
+        }
+      }
+    }
+  },
+  "scripts": {
+    "build": "node ./tools/clean-dist.mjs && tsc -p .",
+    "watch": "tsc -watch -p .",
+    "lint": "eslint \"src/**/*.ts\" \"test/**/*.ts\"",
+    "format": "prettier --write .",
+    "test": "npm run build && node --test dist/test/**/*.test.js",
+    "package:vsix": "npm run build && npx @vscode/vsce package --no-dependencies",
+    "inspect:vsix": "pwsh -NoProfile -ExecutionPolicy Bypass -File ./tools/inspect-vsix.ps1",
+    "smoke:vsix": "pwsh -NoProfile -ExecutionPolicy Bypass -File ./tools/smoke-vsix.ps1",
+    "release:local": "npm run lint && npm run build && npm test && npm run package:vsix && npm run smoke:vsix",
+    "release:strict": "npm run release:local && npm run marketplace:preflight:strict",
+    "marketplace:preflight": "pwsh -NoProfile -ExecutionPolicy Bypass -File ./tools/marketplace-preflight.ps1",
+    "marketplace:preflight:strict": "pwsh -NoProfile -ExecutionPolicy Bypass -File ./tools/marketplace-preflight.ps1 -Strict",
+    "publish:dry-run": "pwsh -NoProfile -ExecutionPolicy Bypass -File ./tools/publish-marketplace.ps1 -DryRun",
+    "publish:pre-release": "pwsh -NoProfile -ExecutionPolicy Bypass -File ./tools/publish-marketplace.ps1 -PreRelease",
+    "publish:stable": "pwsh -NoProfile -ExecutionPolicy Bypass -File ./tools/publish-marketplace.ps1"
+  },
+  "devDependencies": {
+    "@types/node": "^22.13.1",
+    "@types/vscode": "^1.95.0",
+    "@typescript-eslint/eslint-plugin": "^8.25.0",
+    "@typescript-eslint/parser": "^8.25.0",
+    "@vscode/vsce": "^3.2.2",
+    "eslint": "^8.57.1",
+    "prettier": "^3.5.2",
+    "typescript": "^5.8.2"
+  }
+}

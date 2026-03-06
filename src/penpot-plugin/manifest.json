@@ -1,0 +1,9 @@
+{
+  "name": "UI First Bridge",
+  "description": "Bridge plugin used by UI First VS Code extension to apply DSL payloads and export selected frames.",
+  "code": "main.js",
+  "permissions": [
+    "content:read",
+    "content:write"
+  ]
+}

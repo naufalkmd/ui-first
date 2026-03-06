@@ -1,0 +1,57 @@
+name: Marketplace Publish
+
+on:
+  workflow_dispatch:
+    inputs:
+      channel:
+        description: "Marketplace release channel"
+        required: true
+        type: choice
+        options:
+          - pre-release
+          - stable
+      dry_run:
+        description: "Validate publish path without uploading"
+        required: true
+        type: boolean
+        default: true
+
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+
+      - name: Install
+        run: npm ci
+
+      - name: Release strict gate
+        run: npm run release:strict
+
+      - name: Publish dry-run (pre-release)
+        if: ${{ inputs.dry_run && inputs.channel == 'pre-release' }}
+        run: pwsh -NoProfile -ExecutionPolicy Bypass -File ./tools/publish-marketplace.ps1 -PreRelease -DryRun
+
+      - name: Publish dry-run (stable)
+        if: ${{ inputs.dry_run && inputs.channel == 'stable' }}
+        run: pwsh -NoProfile -ExecutionPolicy Bypass -File ./tools/publish-marketplace.ps1 -DryRun
+
+      - name: Publish pre-release
+        if: ${{ !inputs.dry_run && inputs.channel == 'pre-release' }}
+        env:
+          VSCE_PAT: ${{ secrets.VSCE_PAT }}
+        run: pwsh -NoProfile -ExecutionPolicy Bypass -File ./tools/publish-marketplace.ps1 -PreRelease
+
+      - name: Publish stable
+        if: ${{ !inputs.dry_run && inputs.channel == 'stable' }}
+        env:
+          VSCE_PAT: ${{ secrets.VSCE_PAT }}
+        run: pwsh -NoProfile -ExecutionPolicy Bypass -File ./tools/publish-marketplace.ps1
+

@@ -1,0 +1,9 @@
+node_modules/
+dist/
+*.vsix
+.vscode-test/
+ui-specs/
+generated-app/
+.smoke-vscode/
+.ui-first-flow/
+.vscode/settings.json

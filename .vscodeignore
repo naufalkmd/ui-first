@@ -1,0 +1,21 @@
+.vscode/**
+.vscode-test/**
+.smoke-vscode/**
+ui-specs/**
+generated-app/**
+docs/**
+.github/**
+src/**
+!src/penpot-plugin/**
+test/**
+tools/**
+*.ts
+tsconfig.json
+.eslintrc.cjs
+.prettierrc.json
+package-lock.json
+node_modules/**
+**/*.map
+**/*.ts
+dist/test/**
+UI First VSCode Extension - Project Summary.md

@@ -1,0 +1,13 @@
+# Replace penpot.yourdomain.com with your actual domain
+
+penpot.yourdomain.com {
+reverse_proxy localhost:9001
+
+    # Automatic HTTPS with Let's Encrypt
+    # Caddy will auto-request and renew certificates
+
+    log {
+        output file ./penpot-access.log
+    }
+
+}
